@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>접선의 기울기는 어떻게 찾을까?</title>
+<meta name="description" content="두 점 사이의 할선에서 한 점에서의 접선까지, 그래프를 움직이며 미분계수를 탐구하는 수업 자료.">
+<style>
+:root{color-scheme:light;--ink:#162d2b;--muted:#47605a;--paper:#f4f7f1;--white:#fff;--edge:#cddbd1;--green:#12614e;--orange:#a93f1d;--blue:#4052a3;--mint:#d9f7ba}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+button,select,input{font:inherit}button,select{border:1px solid var(--edge);border-radius:.6rem;background:white;color:var(--ink);padding:.55rem .8rem}button{cursor:pointer}button:hover{background:#e7f2e8}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:#0b493a}button[aria-pressed="true"]{background:#e1f0e4;border-color:var(--green);color:#104936}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #7463d7;outline-offset:3px}
+.hero{background:#123b32;color:white;border-bottom:5px solid #ace279}.wrap{max-width:76rem;margin:auto;padding-inline:clamp(1rem,4vw,3rem)}.hero .wrap{padding-block:clamp(1.6rem,4vw,3.4rem)}.eyebrow{color:var(--mint);font-weight:700;margin:0 0 .45rem;font-size:.94rem}.hero h1{font-size:clamp(1.9rem,5vw,3.6rem);line-height:1.18;letter-spacing:-.055em;margin:0}.hero p:last-child{margin:.85rem 0 0;color:#d8eee2;font-size:clamp(1rem,2vw,1.2rem)}
+main.wrap{padding-block:1.65rem 3rem}h2{margin:0;font-size:clamp(1.35rem,3vw,1.8rem);letter-spacing:-.045em}h3{margin:0;font-size:1.1rem}.section-head{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;margin-bottom:.75rem}.section-head label{display:flex;gap:.5rem;align-items:center;color:var(--muted);font-weight:700}.lab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;align-items:start}.card{background:var(--white);border:1px solid var(--edge);border-radius:1rem;box-shadow:0 4px 14px #183d2f08}.plot-card{overflow:hidden;margin:0}.plot-head{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.8rem 1rem;border-bottom:1px solid var(--edge);font-size:.9rem;font-weight:700}.legend{display:inline-flex;align-items:center;gap:.42rem}.legend i{width:1.3rem;border-top:3px solid currentColor}.curve{color:var(--green)}.secant{color:var(--orange)}.tangent{color:var(--blue)}.tangent i{border-top-style:dashed}
+svg{display:block;width:100%;height:auto;background:#fbfdfa;touch-action:pan-y}svg .grid{stroke:#dce6de;stroke-width:1}svg .axis{stroke:#718981;stroke-width:1.5}svg .tick{fill:#536b63;font-size:14px}svg .pointlabel{font-weight:800;font-size:19px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}#q{cursor:grab;touch-action:none}#q:active{cursor:grabbing}figcaption{color:var(--muted);padding:.7rem 1rem;font-size:.92rem}
+.controls{padding:1rem}.control{margin-bottom:.85rem}.control label{display:flex;justify-content:space-between;gap:.5rem;font-weight:700}.control output,.value strong,.rows td{font-variant-numeric:tabular-nums}input[type=range]{display:block;width:100%;margin:.35rem 0;accent-color:var(--green)}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem}.buttons{display:flex;flex-wrap:wrap;gap:.45rem}.actions{margin-top:.85rem}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0 .55rem}.value{padding:.55rem .65rem;background:#f4f7f3;border-radius:.65rem;line-height:1.35}.value span{display:block;font-size:.875rem}.value strong{font-size:clamp(1.2rem,3vw,1.7rem)}
+.formula{margin:.5rem 0 0;background:#f4f7f3;border-radius:.65rem;padding:.55rem .65rem;font-family:system-ui,sans-serif;overflow-wrap:anywhere}.hint{margin:.55rem 0 0;color:var(--muted);font-size:.94rem}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.75rem}.steps article,.definition,.quiz{padding:1rem}.steps p{margin:.4rem 0 0;color:var(--muted)}.below{margin-top:1.65rem}.reflection{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.definition{background:#e7f2e6}.definition p{margin:.45rem 0}.rows{width:100%;border-collapse:collapse;text-align:center;margin:.65rem 0}.rows th,.rows td{border-bottom:1px solid var(--edge);padding:.25rem}.rows th{font-size:.9rem}.rows tr[data-current=true]{background:#dff0dc;font-weight:bold}.quiz fieldset{margin:.7rem 0 0;padding:0;border:0}.quiz legend{margin-bottom:.45rem}.feedback{margin:.55rem 0 0;min-height:1.6em;color:var(--muted)}.feedback[data-right=true]{color:var(--green);font-weight:700}.feedback[data-right=false]{color:var(--orange)}summary{cursor:pointer;color:var(--green);font-weight:700}
+@media(max-width:800px){.lab,.reflection{grid-template-columns:1fr}.plot-card{order:0}.steps{grid-template-columns:1fr;gap:.55rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">미분계수 · 움직이는 그래프</p>
+  <h1>접선의 기울기는 어떻게 찾을까?</h1>
+  <p>한 점 P에서의 기울기를 알고 싶을 때, 다른 점 Q를 P에 가까이 보내 봅시다.</p>
+</div></header>
+<main class="wrap">
+  <section aria-labelledby="lab-title">
+    <div class="section-head"><h2 id="lab-title">할선에서 접선으로</h2>
+      <label for="function">함수 <select id="function"><option value="square">f(x) = x²</option><option value="cubic">f(x) = x³ − x</option><option value="sine">f(x) = 2 sin x</option></select></label>
+    </div>
+    <div class="lab">
+      <figure class="card plot-card">
+        <div class="plot-head"><span class="legend curve"><i></i>함수 그래프</span><span class="legend secant"><i></i>할선 PQ</span><span class="legend tangent"><i></i>점 P에서의 접선</span></div>
+        <svg id="graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" role="img" aria-labelledby="graph-title graph-desc">
+          <title id="graph-title">함수 그래프와 할선, 접선</title>
+          <desc id="graph-desc">점 Q는 아래의 h 슬라이더로 움직일 수 있습니다.</desc>
+          <defs><clipPath id="plot-clip"><rect x="48" y="18" width="570" height="335"/></clipPath></defs>
+          <g id="grid"></g>
+          <g clip-path="url(#plot-clip)">
+            <path id="triangle" fill="#f7cbb8" fill-opacity=".36" stroke="#a93f1d" stroke-dasharray="3 5" stroke-width="1.5"/>
+            <path id="curve" fill="none" stroke="#12614e" stroke-width="3.3"/>
+            <path id="tangent" fill="none" stroke="#4052a3" stroke-width="3.2" stroke-dasharray="9 6"/>
+            <path id="secant" fill="none" stroke="#a93f1d" stroke-width="2.8"/>
+          </g>
+          <circle id="p" r="6" fill="#12614e" stroke="white" stroke-width="2"/>
+          <text id="p-label" class="pointlabel" fill="#12614e">P</text>
+          <text id="q-label" class="pointlabel" fill="#a93f1d">Q</text>
+          <g id="q"><circle r="23" fill="transparent"/><circle r="7" fill="#a93f1d" stroke="white" stroke-width="2" pointer-events="none"/></g>
+        </svg>
+        <figcaption>그래프의 주황색 점 Q를 좌우로 끌거나 h 슬라이더를 움직여 보세요.</figcaption>
+      </figure>
+      <div class="card controls">
+        <div class="control"><label for="a">점 P의 x좌표 <output id="a-value" for="a">1</output></label><input type="range" id="a" min="-1.5" max="1.5" step=".05" value="1"></div>
+        <div class="control"><label id="h-label" for="h">x좌표의 차이 h <output id="h-value" for="h">+1</output></label><input type="range" id="h" min="-2" max="2" step=".01" value="1"><div class="ends"><span>Q가 P의 왼쪽</span><span>Q가 P의 오른쪽</span></div></div>
+        <div class="buttons" aria-label="h 바로 설정"><button type="button" data-h="1">+1</button><button type="button" data-h=".1">+0.1</button><button type="button" data-h="-.1">−0.1</button><button type="button" data-h="-1">−1</button><button type="button" data-h="0">0</button></div>
+        <div class="buttons actions"><button type="button" id="play" class="primary">h → 0 자동 관찰</button><button type="button" id="reset">처음으로</button></div>
+        <div class="metrics">
+          <div class="value secant"><span>할선의 기울기</span><strong id="secant-value">3</strong></div>
+          <div class="value tangent"><span>접선의 기울기</span><strong id="tangent-value">2</strong></div>
+        </div>
+        <p id="calculation" class="formula"></p>
+        <p id="hint" class="hint"></p>
+        <p id="play-status" role="status" class="hint" hidden></p>
+      </div>
+    </div>
+  </section>
+  <section class="below" aria-labelledby="steps-title">
+    <h2 id="steps-title">친구와 함께 탐구하기</h2>
+    <div class="steps">
+      <article class="card"><h3>오른쪽에서 접근</h3><p>x² 그래프에서 a = 1로 두고 h를 +1, +0.1, +0.01로 바꿔 보세요. 할선의 기울기는 어느 수에 가까워지나요?</p></article>
+      <article class="card"><h3>왼쪽에서도 접근</h3><p>h를 −1, −0.1, −0.01로 바꿔 보세요. 오른쪽에서 접근했을 때와 비교해 보세요.</p></article>
+      <article class="card"><h3>h가 0일 때</h3><p>h를 0으로 바꾸면 할선과 접선은 각각 어떻게 표시되나요? 분모가 0이 되는 이유를 말해 보세요.</p></article>
+    </div>
+  </section>
+  <section class="below reflection" aria-label="개념 정리와 확인 문제">
+    <div class="card definition">
+      <h2>미분계수는 접선의 기울기</h2>
+      <p>P(a, f(a))와 Q(a + h, f(a + h))를 잇는 할선의 기울기를 생각해 봅시다.</p>
+      <p class="formula" aria-label="에프 프라임 에이는 에이치가 0으로 갈 때, 에프 에이 더하기 에이치에서 에프 에이를 뺀 값을 에이치로 나눈 것의 극한"><strong>f′(a) = lim<sub>h → 0</sub> [f(a + h) − f(a)] / h</strong></p>
+      <p>h가 양수인 쪽과 음수인 쪽에서 할선의 기울기가 같은 유한한 값에 가까워지면, 그 값이 x = a에서의 미분계수입니다.</p>
+      <details><summary>지금 선택한 함수와 a의 값 비교하기</summary><table class="rows"><thead><tr><th scope="col">왼쪽 h</th><th scope="col">할선 기울기</th><th scope="col">오른쪽 h</th><th scope="col">할선 기울기</th></tr></thead><tbody id="samples"></tbody></table></details>
+    </div>
+    <div class="card quiz">
+      <h2>이해 확인</h2>
+      <fieldset><legend>f(x) = x²에서 x = 1일 때 접선의 기울기는?</legend>
+        <div class="buttons"><button type="button" data-answer="1" aria-pressed="false">1</button><button type="button" data-answer="2" aria-pressed="false">2</button><button type="button" data-answer="3" aria-pressed="false">3</button><button type="button" data-answer="0" aria-pressed="false">정의되지 않음</button></div>
+      </fieldset>
+      <p class="feedback" id="feedback" aria-live="polite">답을 눌러 설명을 확인해 보세요.</p>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const functions = {
+  square: {f:x=>x*x, derivative:x=>2*x, slope:(a,h)=>2*a+h, bottom:-3, top:17, tick:2},
+  cubic: {f:x=>x*x*x-x, derivative:x=>3*x*x-1, slope:(a,h)=>3*a*a+3*a*h+h*h-1, bottom:-11, top:11, tick:2},
+  sine: {f:x=>2*Math.sin(x), derivative:x=>2*Math.cos(x), slope:(a,h)=>4*Math.cos(a+h/2)*Math.sin(h/2)/h, bottom:-3, top:3, tick:1}
+};
+const xmin = -4, xmax = 4, left = 48, right = 618, top = 18, bottom = 353;
+const px = x => left+(x-xmin)*(right-left)/(xmax-xmin);
+const number = (n, places=3) => Number(n.toFixed(places)).toString().replace('-', '−');
+const signed = n => n>0 ? '+'+number(n) : number(n);
+const coordinates = (element, values) => {
+  for (const [key,value] of Object.entries(values)) element.setAttribute(key, value);
+};
+const presets = [...document.querySelectorAll('[data-h]')];
+const answers = [...document.querySelectorAll('[data-answer]')];
+let timer = null, draggedPointer = null, gridFunction = null, sampled = '';
+const graph = $('graph');
+
+function drawGrid(fn, py) {
+  const parts = [];
+  for (let x = -3; x <= 3; x++) {
+    if (x !== 0) parts.push(`<line class="grid" x1="${px(x)}" x2="${px(x)}" y1="${top}" y2="${bottom}"/><text class="tick" x="${px(x)}" y="374" text-anchor="middle">${number(x)}</text>`);
+  }
+  for (let y = Math.ceil(fn.bottom/fn.tick)*fn.tick; y < fn.top; y += fn.tick) {
+    if (y !== 0 && y > fn.bottom) parts.push(`<line class="grid" x1="${left}" x2="${right}" y1="${py(y)}" y2="${py(y)}"/><text class="tick" x="40" y="${py(y)+5}" text-anchor="end">${number(y)}</text>`);
+  }
+  parts.push(`<path class="axis" fill="none" d="M${left},${py(0)} H${right} M${px(0)},${top} V${bottom}"/><text class="tick" x="624" y="${py(0)+5}">x</text><text class="tick" x="${px(0)+8}" y="28">y</text><text class="tick" x="${px(0)}" y="374" text-anchor="middle">0</text>`);
+  $('grid').innerHTML = parts.join('');
+  const points = Array.from({length:321},(_,index)=>{
+    const x = xmin+(xmax-xmin)*index/320;
+    return `${index===0?'M':'L'}${px(x)},${py(fn.f(x))}`;
+  });
+  $('curve').setAttribute('d', points.join(' '));
+}
+
+function render() {
+  const fn = functions[$('function').value];
+  const a = Number($('a').value), h = Number($('h').value), b = a+h;
+  const fa = fn.f(a), fb = fn.f(b), slope = h===0 ? null : fn.slope(a,h);
+  const tangent = fn.derivative(a);
+  let yMin = fn.bottom, yMax = fn.top;
+  if (fb < fn.bottom+1) yMin = Math.floor(fb)-1;
+  if (fb > fn.top-1) yMax = Math.ceil(fb)+1;
+  const py = y => bottom-(y-yMin)*(bottom-top)/(yMax-yMin);
+  const axis = `${$('function').value}:${yMin}:${yMax}`;
+  if (gridFunction !== axis) {
+    drawGrid({...fn,bottom:yMin,top:yMax},py);
+    gridFunction = axis;
+  }
+  const line = m => `M${left},${py(fa+m*(xmin-a))} L${right},${py(fa+m*(xmax-a))}`;
+  $('secant').setAttribute('d', h===0 ? '' : line(slope));
+  $('tangent').setAttribute('d', line(tangent));
+  $('triangle').setAttribute('d', h===0 ? '' : `M${px(a)},${py(fa)} H${px(b)} V${py(fb)} Z`);
+  coordinates($('p'), {cx:px(a),cy:py(fa)});
+  coordinates($('p-label'), {x:px(a)-12,y:Math.max(36,py(fa)-12),'text-anchor':'end'});
+  $('p-label').textContent = h===0 ? 'P = Q' : 'P';
+  coordinates($('q'), {transform:`translate(${px(b)} ${py(fb)})`,visibility:h===0?'hidden':'visible'});
+  coordinates($('q-label'), {x:px(b)+11,y:Math.max(36,py(fb)-12),visibility:h===0?'hidden':'visible'});
+  $('a-value').value = number(a);
+  $('h-value').value = signed(h);
+  $('a').setAttribute('aria-valuetext', number(a));
+  $('h').setAttribute('aria-valuetext', signed(h));
+  $('secant-value').textContent = h===0 ? '정의되지 않음' : number(slope);
+  $('tangent-value').textContent = number(tangent);
+  $('calculation').textContent = h===0
+    ? '[f(a + h) − f(a)] / h = 0 / 0'
+    : `[f(a + h) − f(a)] / h ≈ (${number(fb,5)} − (${number(fa,5)})) / (${number(h)})`;
+  $('hint').textContent = h===0
+    ? '두 점이 겹쳐 할선의 기울기를 구할 수 없어요. 파란 점선은 h → 0의 극한으로 얻은 기울기를 가진 접선이에요.'
+    : `P(${number(a)}, ${number(fa)}) · Q(${number(b)}, ${number(fb)}) · 기울기 차이 ${number(Math.abs(slope-tangent))}`;
+  $('graph-desc').textContent = `a = ${number(a)}, h = ${signed(h)}. 할선 기울기 ${$('secant-value').textContent}, 접선 기울기 ${number(tangent)}. h 슬라이더로 Q를 움직일 수 있습니다.`;
+  for (const button of presets) button.setAttribute('aria-pressed', Number(button.dataset.h)===h);
+  const sampleKey = `${$('function').value}:${a}`;
+  if (sampled !== sampleKey) {
+    $('samples').innerHTML = [1,.1,.01,.001].map(step=>`<tr><td>${signed(-step)}</td><td>${number(fn.slope(a,-step),5)}</td><td>${signed(step)}</td><td>${number(fn.slope(a,step),5)}</td></tr>`).join('');
+    sampled = sampleKey;
+  }
+  [...$('samples').rows].forEach((row,index)=>row.dataset.current = Math.abs(h)===[1,.1,.01,.001][index]);
+}
+
+function stop(announcement='') {
+  if (timer!==null) clearTimeout(timer);
+  timer = null;
+  $('play').textContent = 'h → 0 자동 관찰';
+  $('play-status').hidden = !announcement;
+  $('play-status').textContent = announcement;
+}
+
+function setH(h) {
+  $('h').value = Math.max(-2,Math.min(2,h)).toFixed(2);
+  render();
+}
+
+function play() {
+  if (timer!==null) {
+    stop('자동 관찰을 멈췄어요.');
+    return;
+  }
+  const side = Number($('h').value)<0 ? -1 : 1;
+  const steps = [1,.75,.5,.25,.1,.05,.02,.01];
+  let index = 0;
+  $('play').textContent = '자동 관찰 멈추기';
+  $('play-status').hidden = false;
+  $('play-status').textContent = side<0 ? '왼쪽에서 P로 접근하고 있어요.' : '오른쪽에서 P로 접근하고 있어요.';
+  const advance = () => {
+    setH(side*steps[index++]);
+    if (index<steps.length) {
+      timer = setTimeout(advance,520);
+    } else {
+      stop(`h가 ${signed(side*.01)}에 도달했어요. 반대쪽에서 접근하는 경우도 관찰해 보세요.`);
+    }
+  };
+  advance();
+}
+
+function drag(event) {
+  if (event.pointerId!==draggedPointer) return;
+  const point = graph.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  const position = point.matrixTransform(graph.getScreenCTM().inverse());
+  setH(xmin+(position.x-left)*(xmax-xmin)/(right-left)-Number($('a').value));
+}
+
+for (const id of ['a','h','function']) $(id).addEventListener('input',()=>{stop();render();});
+for (const button of presets) button.addEventListener('click',()=>{stop();setH(Number(button.dataset.h));});
+$('play').addEventListener('click',play);
+$('reset').addEventListener('click',()=>{
+  stop();
+  $('function').value = 'square';
+  $('a').value = 1;
+  setH(1);
+});
+$('q').addEventListener('pointerdown',event=>{
+  if (event.button!==0 || draggedPointer!==null) return;
+  stop();
+  draggedPointer = event.pointerId;
+  graph.setPointerCapture(event.pointerId);
+});
+graph.addEventListener('pointermove',drag);
+graph.addEventListener('lostpointercapture',event=>{if (event.pointerId===draggedPointer) draggedPointer = null;});
+
+const explanations = {
+  1:'h = −1일 때의 할선 기울기가 1이에요. h를 0에 더 가깝게 움직여 보세요.',
+  2:'맞아요! 할선의 기울기는 [(1 + h)² − 1] / h = 2 + h (h ≠ 0)예요. h → 0이면 2에 가까워져요.',
+  3:'h = +1일 때의 할선 기울기가 3이에요. h를 0에 더 가깝게 움직여 보세요.',
+  0:'h = 0에서 할선의 기울기는 정의되지 않아요. 접선의 기울기는 h → 0일 때의 극한으로 구해요.'
+};
+for (const button of answers) button.addEventListener('click',()=>{
+  for (const choice of answers) choice.setAttribute('aria-pressed', choice===button);
+  $('feedback').dataset.right = button.dataset.answer==='2';
+  $('feedback').textContent = explanations[button.dataset.answer];
+});
+render();
+</script>
+</body>
+</html>
