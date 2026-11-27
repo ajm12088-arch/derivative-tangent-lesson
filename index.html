@@ -91,6 +91,7 @@ svg{display:block;width:100%;height:auto;background:#fbfdfa;touch-action:pan-y}s
   </section>
 </main>
 <script>
+(() => {
 const $ = id => document.getElementById(id);
 const functions = {
   square: {f:x=>x*x, derivative:x=>2*x, slope:(a,h)=>2*a+h, bottom:-3, top:17, tick:2},
@@ -245,6 +246,7 @@ for (const button of answers) button.addEventListener('click',()=>{
   $('feedback').textContent = explanations[button.dataset.answer];
 });
 render();
+})();
 </script>
 </body>
 </html>
